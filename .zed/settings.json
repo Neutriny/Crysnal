@@ -5,9 +5,6 @@
       "hard_tabs": true,
       "tab_size": 4
     },
-    "Markdown": {
-      "formatter": [{"language_server": {"name": "oxfmt"}}]
-    },
   },
   "lsp":{
     "gopls": {

@@ -2,6 +2,7 @@
 import { RouterLink, RouterView } from 'vue-router'
 import { NConfigProvider, NCollapse, NCollapseItem } from 'naive-ui'
 import type { GlobalThemeOverrides } from 'naive-ui'
+import { LOGO_URL } from '@/assets/logo'
 
 // 折叠面板标题默认左右内边距为 0，这里改成和菜单链接一致（12px），使标题与「仪表盘」左对齐
 const themeOverrides: GlobalThemeOverrides = {
@@ -21,7 +22,7 @@ const themeOverrides: GlobalThemeOverrides = {
     <div class="layout">
       <header class="header">
         <div class="brand">
-          <img class="brand-logo" src="@/assets/logo.svg" alt="" />
+          <img class="brand-logo" :src="LOGO_URL" alt="" />
           <span>Crysnal 管理中心</span>
         </div>
       </header>
@@ -35,10 +36,10 @@ const themeOverrides: GlobalThemeOverrides = {
               :default-expanded-names="['instance', 'frp', 'setting']"
               arrow-placement="right"
             >
-              <NCollapseItem title="服务端管理" name="instance">
+              <NCollapseItem title="实例管理" name="instance">
                 <div class="submenu">
-                  <RouterLink class="menu-link" to="/instance/list">服务端列表</RouterLink>
-                  <RouterLink class="menu-link" to="/instance/create">创建服务端</RouterLink>
+                  <RouterLink class="menu-link" to="/instance/list">实例列表</RouterLink>
+                  <RouterLink class="menu-link" to="/instance/create">创建实例</RouterLink>
                 </div>
               </NCollapseItem>
 

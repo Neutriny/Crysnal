@@ -1,45 +1,45 @@
 <script setup lang="ts">
-import { MdFolderOpen } from '@vicons/ionicons4'
+import { Upload, CloudDownload } from '@vicons/tabler'
 import {
   NButton,
+  NCheckbox,
   NForm,
   NFormItem,
   NIcon,
-  NInput,
-  NInputGroup,
-  NSelect,
   NTabs,
   NTabPane,
 } from 'naive-ui'
-import type { FormRules } from 'naive-ui'
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import FileBrowserModal from '@/components/FileBrowserModal.vue'
+import mslLogo from '@/assets/msl-logo.png'
+import CoreSelectorModal from './CoreSelectorModal.vue'
+import { coreName } from './coreCatalog'
 import type { CreateInstanceForm } from './types'
 
-defineOptions({ name: 'CoreFilePanel' })
 const formValue = defineModel<CreateInstanceForm>({ required: true })
 
-// v0.2 接后端版本清单 API 后改为动态加载
-const coreTypeOptions = [
-  { label: 'Vanilla（官方原版）', value: 'vanilla' },
-  { label: 'Paper', value: 'paper' },
-  { label: 'Purpur', value: 'purpur' },
-  { label: 'Fabric', value: 'fabric' },
-]
-
-const mirrorOptions = [
-  { label: '官方源', value: 'official' },
-  { label: 'BMCLAPI（国内镜像）', value: 'bmclapi' },
-]
-
-const rules: FormRules = {
-  'core.coreType': [{ required: true, message: '请选择核心类型', trigger: 'change' }],
-  'core.mcVersion': [{ required: true, message: '请选择 MC 版本', trigger: 'change' }],
-  'core.localPath': [{ required: true, message: '请指定服务端核心文件路径', trigger: 'blur' }],
-}
+// 父级在「下一步」时传下错误文案，面板只负责展示
+const props = defineProps<{ error?: string | null }>()
+// 用户操作过才提示错误，避免一进步骤就冒红字
+const emit = defineEmits<{ touch: [] }>()
 
 // 本地文件由面板内置的文件浏览器选择（浏览器拿不到真实路径，也不弹原生对话框）
 const browserVisible = ref(false)
+// 在线下载：服务端核心选择库
+const coreSelectorVisible = ref(false)
+
+const coreLabel = computed(() => {
+  const { coreType, mcVersion } = formValue.value.core
+  return coreType ? `${coreName(coreType)} ${mcVersion}`.trim() : ''
+})
+
+// 下载源：官方源 / MSL 镜像源，选择结果随表单一并提交
+const useMsl = computed({
+  get: () => formValue.value.core.mirror === 'msl',
+  set: (checked: boolean) => {
+    formValue.value.core.mirror = checked ? 'msl' : 'official'
+  },
+})
 
 function browseLocalFile() {
   browserVisible.value = true
@@ -47,46 +47,80 @@ function browseLocalFile() {
 
 function onFilePicked(path: string) {
   formValue.value.core.localPath = path
+  emit('touch')
+}
+
+function selectCore() {
+  coreSelectorVisible.value = true
+}
+
+function onCorePicked(payload: { coreType: string; mcVersion: string }) {
+  formValue.value.core.coreType = payload.coreType
+  formValue.value.core.mcVersion = payload.mcVersion
+  emit('touch')
 }
 </script>
 
 <template>
-  <n-form :model="formValue" :rules="rules" label-placement="top">
+  <n-form :model="formValue" label-placement="top">
     <n-tabs v-model:value="formValue.core.source" type="segment" animated class="core-tabs">
       <n-tab-pane name="online" tab="在线下载">
-        <n-form-item label="核心类型" path="core.coreType">
-          <n-select
-            v-model:value="formValue.core.coreType"
-            :options="coreTypeOptions"
-            placeholder="选择服务端核心"
-          />
-        </n-form-item>
-        <n-form-item label="MC 版本" path="core.mcVersion">
-          <n-select
-            v-model:value="formValue.core.mcVersion"
-            :options="[]"
-            placeholder="选择版本，接版本清单后可选"
-          />
-        </n-form-item>
-        <n-form-item label="下载源" path="core.mirror">
-          <n-select v-model:value="formValue.core.mirror" :options="mirrorOptions" />
-        </n-form-item>
-      </n-tab-pane>
-      <n-tab-pane name="local" tab="选择本地文件">
-        <n-form-item label="核心文件路径" path="core.localPath">
-          <n-input-group>
-            <n-input
-              v-model:value="formValue.core.localPath"
-              placeholder="服务端 jar 完整路径，如 D:\servers\paper-1.21.1.jar"
-            />
-            <n-button @click="browseLocalFile">
+        <n-form-item
+          label="选择服务端核心"
+          path="core.coreType"
+          :validation-status="props.error ? 'error' : undefined"
+          :feedback="props.error ?? undefined"
+        >
+          <div class="core-online">
+            <n-button @click="selectCore">
+              {{ coreLabel || '点击打开服务端核心选择库' }}
               <template #icon>
                 <n-icon>
-                  <MdFolderOpen />
+                  <CloudDownload/>
                 </n-icon>
               </template>
             </n-button>
-          </n-input-group>
+
+            <n-checkbox v-model:checked="useMsl" size="small">
+              切换至 MSL 镜像源
+            </n-checkbox>
+
+            <!-- MSL 文档要求：在使用其服务的页面注明并提供 Logo 与官网地址 -->
+            <p class="core-msl-credit">
+              <a
+                href="https://www.mslmc.cn/docs/msl/msl-mirrors/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="core-msl-logo-link"
+              >
+                <img :src="mslLogo" alt="MSL 开服器" class="core-msl-logo" />
+              </a>
+              <span>
+                本服务由<a
+                  href="https://www.mslmc.cn/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                > MSLTeam </a>提供
+              </span>
+            </p>
+          </div>
+        </n-form-item>
+      </n-tab-pane>
+      <n-tab-pane name="local" tab="选择本地文件">
+        <n-form-item
+          label="上传核心文件"
+          path="core.localPath"
+          :validation-status="props.error ? 'error' : undefined"
+          :feedback="props.error ?? undefined"
+        >
+          <n-button @click="browseLocalFile">
+            点击选择文件并上传（.jar）
+            <template #icon>
+              <n-icon>
+                <Upload/>
+              </n-icon>
+            </template>
+          </n-button>
         </n-form-item>
       </n-tab-pane>
     </n-tabs>
@@ -97,6 +131,13 @@ function onFilePicked(path: string) {
     title="选择服务端核心文件"
     :extensions="['jar']"
     @confirm="onFilePicked"
+  />
+
+  <CoreSelectorModal
+    v-model:show="coreSelectorVisible"
+    :core-type="formValue.core.coreType"
+    :mc-version="formValue.core.mcVersion"
+    @confirm="onCorePicked"
   />
 </template>
 
@@ -111,5 +152,40 @@ function onFilePicked(path: string) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 核心选择按钮、MSL 开关与注明事项纵向排列 */
+.core-online {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.core-msl-credit {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  opacity: 0.72;
+}
+
+.core-msl-logo-link {
+  display: inline-flex;
+}
+
+.core-msl-logo {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+}
+
+.core-msl-credit a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>

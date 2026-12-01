@@ -1,8 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import AboutView from '@/views/AboutView.vue'
 import DashboardView from '@/views/DashboardView.vue'
 import InstanceListView from '@/views/instance/ListView.vue'
-import InstanceCreateView from '@/views/instance/CreateView.vue'
 import FrpListView from '@/views/frp/ListView.vue'
 import ProfileView from '@/views/setting/ProfileView.vue'
 
@@ -34,7 +32,12 @@ const router = createRouter({
     {
       path: '/instance/create',
       name: 'instance-create',
-      component: InstanceCreateView,
+      component: () => import('@/views/instance/CreateView.vue')
+    },
+    {
+      path: '/instance/console/:publicId',
+      name: 'instance-console',
+      component: () => import('@/views/instance/ConsoleView.vue')
     },
     {
       path: '/frp',
@@ -58,12 +61,23 @@ const router = createRouter({
     {
       path: '/about',
       name: 'about',
-      component: AboutView,
+      component: () => import('@/views/AboutView.vue')
     },
     {
-      // 未匹配的路由统一重定向到首页
       path: '/:pathMatch(.*)*',
-      redirect: '/',
+      redirect: '/dashboard/base',
+    },
+    {
+      path: '/dashboard/:pathMatch(.*)*',
+      redirect: '/dashboard/base',
+    },
+    {
+      path: '/instance/:pathMatch(.*)*',
+      redirect: '/instance/list',
+    },
+    {
+      path: '/frp/:pathMatch(.*)*',
+      redirect: '/frp/list',
     },
   ],
 })

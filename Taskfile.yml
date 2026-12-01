@@ -23,6 +23,9 @@ tasks:
   build-frontend:
     desc: 构建 Vue 前端（web/）
     dir: web
+    env:
+      # 完整构建嵌入的图标用 Go 吉祥物版；单独构建前端（pnpm dev / pnpm build）默认是 Vue 版
+      VITE_LOGO: go
     cmds:
       - '{{.PNPM}} build'
 

@@ -6,6 +6,11 @@
     License Agreement），许可全文见
     <a href="/fonts/LICENSE.txt">fonts/LICENSE.txt</a>。
   </p>
+  <p class="credit">
+    控制台使用 Crysnal Mono 等宽字体，由 JetBrains Maple Mono（SIL Open Font License 1.1，©
+    JetBrains s.r.o. / subframe7536）子集化并重命名而来，许可全文见
+    <a href="/fonts/JetBrainsMapleMono-OFL.txt">fonts/JetBrainsMapleMono-OFL.txt</a>。
+  </p>
 </template>
 
 <style scoped>

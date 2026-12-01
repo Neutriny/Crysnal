@@ -22,6 +22,18 @@
   font-display: swap;
 }
 
+/* 等宽字体：Crysnal Mono。由 JetBrains Maple Mono（JetBrains Mono + Maple Mono 合成版，SIL OFL 1.1）
+ * 子集化而来：西文仅 ASCII（U+0020–U+007E），中文仅 GB2312 全字符集（含全角标点与符号区）。
+ * 原字体名称含 Reserved Font Name，按 OFL 要求已重命名为 Crysnal Mono；许可全文见
+ * web/public/fonts/JetBrainsMapleMono-OFL.txt。 */
+@font-face {
+  font-family: 'Crysnal Mono';
+  src: url('/fonts/CrysnalMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 html,
 body {
   margin: 0;

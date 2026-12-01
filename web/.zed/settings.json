@@ -1,4 +1,5 @@
 {
+  "enable_language_server": false,
   "lsp": {
     "oxlint": {
       "initialization_options": {

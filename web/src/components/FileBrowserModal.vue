@@ -13,8 +13,6 @@ import {
 } from 'naive-ui'
 import { computed, ref, watch } from 'vue'
 
-defineOptions({ name: 'FileBrowserModal' })
-
 // 与后端 GET /api/system/fs/list 的 dirEntry 对应
 interface DirEntry {
   name: string

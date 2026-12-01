@@ -12,6 +12,9 @@ import (
 	"path"
 	"strings"
 
+	"crysnal/internal/core"
+	"crysnal/internal/instance"
+	"crysnal/internal/java"
 	"crysnal/internal/system"
 )
 
@@ -29,8 +32,17 @@ func New(addr string) (http.Handler, error) {
 
 	mux := http.NewServeMux()
 	sys := system.NewHandler()
-	mux.HandleFunc("POST /api/system/browse", sys.BrowseFile)
 	mux.HandleFunc("GET /api/system/fs/list", sys.ListDir)
+	mux.HandleFunc("GET /api/system/info", sys.Info)
+	jv := java.NewHandler()
+	mux.HandleFunc("GET /api/java/list", jv.List)
+	mux.HandleFunc("POST /api/java/validate", jv.Validate)
+	cores := core.NewHandler()
+	mux.HandleFunc("GET /api/cores/versions", cores.Versions)
+	inst := instance.NewHandler(instance.NewStore(instance.DefaultStorePath()))
+	mux.HandleFunc("GET /api/instances", inst.List)
+	mux.HandleFunc("POST /api/instances", inst.Create)
+	mux.HandleFunc("GET /api/downloads/progress", inst.Progress)
 	mux.Handle("/api/", http.NotFoundHandler()) // 其余 API 尚未实现，先返回 404 而不是回退到 index.html
 	mux.Handle("/assets/", immutable)
 	mux.Handle("/fonts/", immutable)
